@@ -3,6 +3,8 @@ RELYNDIA — Dynamic Plotly Visualizations Engine
 Course: BISL504 Data Visualization Lab
 """
 
+import pandas as pd
+import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
@@ -158,6 +160,61 @@ def create_q1_composition_stacked(df_long, selected_segments, selected_years):
     )
     return fig
 
+def create_q1_revenue_heatmap(df_long, selected_segments, selected_years):
+    filtered_df = df_long[
+        df_long["Segment"].isin(selected_segments) &
+        df_long["Financial_Year"].isin(selected_years)
+    ]
+    if filtered_df.empty:
+        return None
+
+    order_segments = [s for s in COLOR_MAP_RIL.keys() if s in selected_segments]
+    order_years = [y for y in selected_years if y in filtered_df["Financial_Year"].unique()]
+    
+    if not order_segments or not order_years:
+        return None
+
+    pivot_share = filtered_df.pivot(index="Segment", columns="Financial_Year", values="Share_Pct").reindex(index=order_segments, columns=order_years)
+    pivot_rev = filtered_df.pivot(index="Segment", columns="Financial_Year", values="Revenue_Cr").reindex(index=order_segments, columns=order_years)
+
+    z_vals = pivot_share.values
+    rev_vals = pivot_rev.values
+    text_labels = [[f"{val:.1f}%" if pd.notna(val) else "" for val in row] for row in z_vals]
+
+    fig = go.Figure(
+        data=go.Heatmap(
+            z=z_vals,
+            x=order_years,
+            y=order_segments,
+            text=text_labels,
+            texttemplate="%{text}",
+            textfont=dict(size=12, family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto"),
+            colorscale="Blues",
+            colorbar=dict(
+                title=dict(text="Share (%)", side="top", font=dict(size=11)),
+                ticksuffix="%",
+                thickness=16,
+                len=0.9
+            ),
+            hovertemplate="<b>%{y}</b> (%{x})<br>Share of Gross Revenue: %{z:.2f}%<br>Gross Revenue: ₹%{customdata:,.0f} Cr<extra></extra>",
+            customdata=rev_vals,
+            name="Segment Revenue Share"
+        )
+    )
+
+    fig.update_layout(
+        **LAYOUT_DEFAULTS,
+        title="<b>Reliance Industries — Segment Revenue Contribution Intensity Heatmap (FY2017–FY2024)</b><br><span style='font-size: 11px; color: #6C757D;'>Heatmap matrix of normalized gross segment revenue share (%); Source: RIL Integrated Annual Reports</span>",
+        xaxis=get_common_xaxis(order_years),
+        yaxis=dict(
+            title="",
+            autorange="reversed",
+            showgrid=False,
+            linecolor="#CED4DA"
+        )
+    )
+    return fig
+
 # -----------------------------------------------------------------------------
 # QUESTION 2 CHARTS
 # -----------------------------------------------------------------------------
@@ -239,6 +296,61 @@ def create_q2_market_share_stacked(df_long, selected_operators, selected_years):
         hovermode="x unified",
         xaxis=get_common_xaxis(selected_years),
         yaxis=dict(title="Market Share (%)", ticksuffix="%", range=[0, 100], showgrid=True, gridcolor="#F1F3F5", linecolor="#CED4DA")
+    )
+    return fig
+
+def create_q2_market_share_heatmap(df_long, selected_operators, selected_years):
+    filtered_df = df_long[
+        df_long["Operator"].isin(selected_operators) &
+        df_long["Financial_Year"].isin(selected_years)
+    ]
+    if filtered_df.empty:
+        return None
+
+    order_operators = [op for op in COLOR_MAP_TEL.keys() if op in selected_operators]
+    order_years = [y for y in selected_years if y in filtered_df["Financial_Year"].unique()]
+
+    if not order_operators or not order_years:
+        return None
+
+    pivot_share = filtered_df.pivot(index="Operator", columns="Financial_Year", values="Market_Share_Pct").reindex(index=order_operators, columns=order_years)
+    pivot_subs = filtered_df.pivot(index="Operator", columns="Financial_Year", values="Subscribers_M").reindex(index=order_operators, columns=order_years)
+
+    z_vals = pivot_share.values
+    subs_vals = pivot_subs.values
+    text_labels = [[f"{val:.1f}%" if pd.notna(val) else "" for val in row] for row in z_vals]
+
+    fig = go.Figure(
+        data=go.Heatmap(
+            z=z_vals,
+            x=order_years,
+            y=order_operators,
+            text=text_labels,
+            texttemplate="%{text}",
+            textfont=dict(size=12, family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto"),
+            colorscale="YlOrRd",
+            colorbar=dict(
+                title=dict(text="Share (%)", side="top", font=dict(size=11)),
+                ticksuffix="%",
+                thickness=16,
+                len=0.9
+            ),
+            hovertemplate="<b>%{y}</b> (%{x})<br>Wireless Market Share: %{z:.2f}%<br>Total Subscribers: %{customdata:.2f} Million<extra></extra>",
+            customdata=subs_vals,
+            name="Operator Market Share"
+        )
+    )
+
+    fig.update_layout(
+        **LAYOUT_DEFAULTS,
+        title="<b>Indian Telecom Industry — Operator Market Share Concentration Heatmap (FY2017–FY2024)</b><br><span style='font-size: 11px; color: #6C757D;'>Operator percentage share of total wireless subscriber base; Source: TRAI Performance Indicator Reports</span>",
+        xaxis=get_common_xaxis(order_years),
+        yaxis=dict(
+            title="",
+            autorange="reversed",
+            showgrid=False,
+            linecolor="#CED4DA"
+        )
     )
     return fig
 

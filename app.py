@@ -24,8 +24,10 @@ from components.charts import (
     create_q1_revenue_trend,
     create_q1_grouped_bar,
     create_q1_composition_stacked,
+    create_q1_revenue_heatmap,
     create_q2_subscribers_trend,
     create_q2_market_share_stacked,
+    create_q2_market_share_heatmap,
     create_q3_revenue_vs_stores_dual,
     create_q3_customers_vs_area_dual
 )
@@ -33,8 +35,10 @@ from components.explanations import (
     render_explanation_q1_1,
     render_explanation_q1_2,
     render_explanation_q1_3,
+    render_explanation_q1_4,
     render_explanation_q2_1,
     render_explanation_q2_2,
+    render_explanation_q2_3,
     render_explanation_q3_1,
     render_explanation_q3_2
 )
@@ -96,23 +100,34 @@ st.markdown("""
 # -----------------------------------------------------------------------------
 # 2. DATA LOADING & CACHING
 # -----------------------------------------------------------------------------
+import sys
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(BASE_DIR, "data")
-CLEAN_DIR = os.path.join(BASE_DIR, "clean_data")
+CLI_MOCK = "--mock" in sys.argv
+ENV_MOCK = os.getenv("RELYNDYA_USE_MOCK", "0").lower() in ("1", "true", "yes")
+
+if "use_mock_data" not in st.session_state:
+    st.session_state["use_mock_data"] = CLI_MOCK or ENV_MOCK
+
+USE_MOCK = st.session_state["use_mock_data"]
+DEFAULT_DATA_DIR = os.path.join(BASE_DIR, "mock_data", "data") if USE_MOCK else os.path.join(BASE_DIR, "data")
+DEFAULT_CLEAN_DIR = os.path.join(BASE_DIR, "mock_data", "clean_data") if USE_MOCK else os.path.join(BASE_DIR, "clean_data")
+DATA_DIR = os.getenv("RELYNDYA_DATA_DIR", DEFAULT_DATA_DIR)
+CLEAN_DIR = os.getenv("RELYNDYA_CLEAN_DIR", DEFAULT_CLEAN_DIR)
 
 @st.cache_data
-def load_all_datasets():
-    df_ril_wide = pd.read_csv(os.path.join(CLEAN_DIR, "clean_ril_financial_segment_growth.csv"))
-    df_ril_long = pd.read_csv(os.path.join(CLEAN_DIR, "clean_ril_segments_long.csv"))
-    df_tel_wide = pd.read_csv(os.path.join(CLEAN_DIR, "clean_telecom_market_subscribers.csv"))
-    df_tel_long = pd.read_csv(os.path.join(CLEAN_DIR, "clean_telecom_subscribers_long.csv"))
-    df_ret_wide = pd.read_csv(os.path.join(CLEAN_DIR, "clean_reliance_retail_footprint.csv"))
-    df_econ = pd.read_csv(os.path.join(DATA_DIR, "verified_indian_economic_indicators.csv"))
-    df_meta = pd.read_csv(os.path.join(DATA_DIR, "data_sources_and_verification.csv"))
+def load_all_datasets(clean_dir_path=CLEAN_DIR, data_dir_path=DATA_DIR):
+    df_ril_wide = pd.read_csv(os.path.join(clean_dir_path, "clean_ril_financial_segment_growth.csv"))
+    df_ril_long = pd.read_csv(os.path.join(clean_dir_path, "clean_ril_segments_long.csv"))
+    df_tel_wide = pd.read_csv(os.path.join(clean_dir_path, "clean_telecom_market_subscribers.csv"))
+    df_tel_long = pd.read_csv(os.path.join(clean_dir_path, "clean_telecom_subscribers_long.csv"))
+    df_ret_wide = pd.read_csv(os.path.join(clean_dir_path, "clean_reliance_retail_footprint.csv"))
+    df_econ = pd.read_csv(os.path.join(data_dir_path, "verified_indian_economic_indicators.csv"))
+    df_meta = pd.read_csv(os.path.join(data_dir_path, "data_sources_and_verification.csv"))
     return df_ril_wide, df_ril_long, df_tel_wide, df_tel_long, df_ret_wide, df_econ, df_meta
 
 try:
-    df_ril_wide, df_ril_long, df_tel_wide, df_tel_long, df_ret_wide, df_econ, df_meta = load_all_datasets()
+    df_ril_wide, df_ril_long, df_tel_wide, df_tel_long, df_ret_wide, df_econ, df_meta = load_all_datasets(CLEAN_DIR, DATA_DIR)
 except Exception as e:
     st.error(f"Error loading verified datasets: {e}")
     st.stop()
@@ -342,9 +357,22 @@ st.sidebar.info("""
 All metrics are verified from official corporate filings (RIL, Reliance Retail) and regulatory releases (TRAI, RBI DBIE). Observational time-series proves coexistence, not causal determination.
 """)
 
+with st.sidebar.expander("🛠️ Dataset Source Mode", expanded=False):
+    toggle_val = st.checkbox(
+        "Enable Mock Test Data",
+        value=st.session_state["use_mock_data"],
+        key="ui_mock_toggle",
+        help="Switch between audited production data and synthetic test data"
+    )
+    if toggle_val != st.session_state["use_mock_data"]:
+        st.session_state["use_mock_data"] = toggle_val
+        st.rerun()
+
 # -----------------------------------------------------------------------------
 # 4. SECTION ROUTING & PRESENTATION
 # -----------------------------------------------------------------------------
+if USE_MOCK:
+    st.warning("🧪 **MOCK TEST DATA ACTIVE** — The dashboard is running with synthetic mock data from `mock_data/` for application testing and validation.")
 
 # =============================================================================
 # SECTION A: EXECUTIVE OVERVIEW
@@ -455,6 +483,20 @@ elif section == "🔄 Business Diversification (Q1)":
             """, unsafe_allow_html=True)
             render_explanation_q1_3()
 
+        st.markdown("---")
+
+        # Chart 1.4: Segment Contribution Intensity Heatmap
+        st.markdown("### 1.4 Segment Contribution Intensity Heatmap (FY2017–FY2024)")
+        fig_q1_heat = create_q1_revenue_heatmap(df_ril_long, active_segments, active_years)
+        if fig_q1_heat:
+            st.plotly_chart(fig_q1_heat, use_container_width=True, key="plotly_q1_revenue_heatmap")
+            st.markdown("""
+            <div class='insight-card'>
+                <strong>Key Insight:</strong> Matrix view highlights the structural intensity transition: Oil-to-Chemicals (O2C) dominance cooled from <strong>73.2%</strong> to <strong>56.5%</strong>, while Retail tripled from <strong>10.2%</strong> to <strong>30.7%</strong> and Digital Services scaled from <strong>0.4%</strong> to <strong>13.2%</strong>.
+            </div>
+            """, unsafe_allow_html=True)
+            render_explanation_q1_4()
+
         # Data Download Option
         q1_filtered = df_ril_long[df_ril_long["Segment"].isin(active_segments) & df_ril_long["Financial_Year"].isin(active_years)]
         st.download_button(
@@ -505,6 +547,20 @@ elif section == "📶 Jio & Telecom Dynamics (Q2)":
             </div>
             """, unsafe_allow_html=True)
             render_explanation_q2_2()
+
+        st.markdown("---")
+
+        # Chart 2.3: Telecom Operator Market Share Concentration Heatmap
+        st.markdown("### 2.3 Telecom Operator Market Share Concentration Heatmap (FY2017–FY2024)")
+        fig_q2_heat = create_q2_market_share_heatmap(df_tel_long, active_operators, active_years)
+        if fig_q2_heat:
+            st.plotly_chart(fig_q2_heat, use_container_width=True, key="plotly_q2_market_share_heatmap")
+            st.markdown("""
+            <div class='insight-card'>
+                <strong>Key Insight:</strong> Heatmap matrix vividly illustrates competitive disruption: Jio surged from <strong>9.3%</strong> (coolest cell) to <strong>40.3%</strong> (hottest cell), as Vodafone Idea's share contracted from <strong>33.1%</strong> to <strong>18.2%</strong> and BSNL declined to <strong>7.7%</strong>.
+            </div>
+            """, unsafe_allow_html=True)
+            render_explanation_q2_3()
 
         # Data Download Option
         q2_filtered = df_tel_long[df_tel_long["Operator"].isin(active_operators) & df_tel_long["Financial_Year"].isin(active_years)]

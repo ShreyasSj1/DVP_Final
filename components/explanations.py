@@ -100,6 +100,37 @@ def render_explanation_q1_3():
         The 100% stacked area chart provides definitive visual and mathematical proof of Reliance's portfolio diversification, transitioning from a single-industry firm into a consumer-tech and industrial conglomerate.
         """)
 
+def render_explanation_q1_4():
+    with st.expander("[ Detailed Explanation ]"):
+        st.markdown("""
+        #### 1. What the Chart Shows
+        A 2D intensity heatmap matrix displaying the relative revenue contribution (%) of each Reliance reporting business segment across every fiscal year from FY2017 to FY2024. In-cell text displays the exact percentage share, while cell shading represents contribution intensity.
+
+        #### 2. Overall Trend
+        A structural color shift across the conglomerate: Oil-to-Chemicals (O2C) cools from dark, saturated dominance to a lighter share, while Reliance Retail and Digital Services (Jio) heat up with progressively deeper saturation.
+
+        #### 3. Important Changes & Periods
+        - **FY2017 Baseline:** O2C accounted for `73.2%` of revenue (deepest cell in matrix), while Digital Services was negligible at `0.4%`.
+        - **FY2021 Inflection:** Retail (`29.2%`) and Jio (`16.0%`) combined reached `45.3%` of corporate turnover during the pandemic oil demand slump.
+        - **FY2024 Current Position:** Retail (`30.7%`) and Jio (`13.2%`) establish a multi-pillar consumer foundation representing `43.9%` of gross revenue.
+
+        #### 4. Relevant Quantitative Metrics
+        - **O2C Contribution Shift:** Contracted from `73.19%` (FY17) to `56.47%` (FY24) (-1,672 bps).
+        - **Retail Contribution Shift:** Tripled from `10.23%` (FY17) to `30.67%` (FY24) (+2,044 bps).
+        - **Digital Services Contribution Shift:** Surged from `0.37%` (FY17) to `13.20%` (FY24) (+1,283 bps).
+        - **Financial Services & Others:** Reduced from `16.21%` (FY17) to `3.55%` (FY24) (-1,266 bps).
+
+        #### 5. Documented Business Factors
+        - *Data observation:* Steady, multi-year progression of consumer segments across the horizontal timeline.
+        - *Documented context:* RIL Integrated Annual Reports confirm that capital allocation pivoted aggressively toward consumer infrastructure (pan-India 4G/5G rollout and 15,000+ new retail stores).
+
+        #### 6. Limitations & Cautions
+        Heatmap cell values reflect proportional segment shares rather than absolute revenue levels. Absolute revenue grew in all core segments over the 8-year span.
+
+        #### 7. Key Takeaway
+        The heatmap matrix provides an instant, uncluttered visualization of Reliance's transformation from a single-industry petrochemical refiner into a balanced consumer-tech conglomerate.
+        """)
+
 def render_explanation_q2_1():
     with st.expander("[ Detailed Explanation ]"):
         st.markdown("""
@@ -162,6 +193,37 @@ def render_explanation_q2_2():
 
         #### 7. Key Takeaway
         The telecom market share evolution illustrates industry consolidation, with Jio emerging as the market leader with over 40% subscriber market share by FY2024.
+        """)
+
+def render_explanation_q2_3():
+    with st.expander("[ Detailed Explanation ]"):
+        st.markdown("""
+        #### 1. What the Chart Shows
+        A 2D intensity heatmap matrix displaying the wireless subscriber market share (%) of all four major Indian telecom operators (Reliance Jio, Bharti Airtel, Vodafone Idea, and BSNL/MTNL) from FY2017 to FY2024. In-cell text shows exact percentage market shares, with cell colors indicating market concentration.
+
+        #### 2. Overall Trend
+        A dramatic competitive inversion: Reliance Jio transitions from the lightest cell in FY2017 (9.3%) to the deepest red/orange cell in FY2024 (40.3%), while legacy incumbents (Vodafone Idea and BSNL) steadily fade into paler shades.
+
+        #### 3. Important Changes & Periods
+        - **FY2017–FY2019 (Disruption Phase):** Jio jumped from `9.29%` to `26.40%` share in just two fiscal years.
+        - **FY2020 (Leadership Milestone):** Jio captured `33.47%` market share, surpassing both Bharti Airtel (`24.50%`) and merged Vi (`25.19%`) to become India's #1 operator.
+        - **FY2024 (Duopoly Consolidation):** Jio (`40.31%`) and Airtel (`33.11%`) command `73.42%` of the national wireless subscriber base.
+
+        #### 4. Relevant Quantitative Metrics
+        - **Jio Market Share Gain:** Expanded from `9.29%` (FY17) to `40.31%` (FY24) (+3,102 basis points).
+        - **Vodafone Idea Market Share Loss:** Contracted from `33.08%` (FY17) to `18.25%` (FY24) (-1,483 basis points).
+        - **Bharti Airtel Market Share Gain:** Expanded from `23.39%` (FY17) to `33.11%` (FY24) (+972 basis points).
+        - **BSNL / MTNL Contraction:** Declined from `8.94%` (FY17) to `7.73%` (FY24) (-121 basis points).
+
+        #### 5. Documented Business Factors
+        - *Data observation:* Jio's rapid market share acquisition directly coincided with market share erosion among legacy operators in a stationary total subscriber market.
+        - *Documented context:* TRAI performance indicators attribute this consolidation to predatory 4G data pricing, nationwide VoLTE infrastructure, and financial distress among leveraged legacy operators burdened by AGR statutory dues.
+
+        #### 6. Limitations & Cautions
+        Market share is computed on total reported wireless subscriptions. It does not reflect differences in average revenue per user (ARPU) or post-paid versus pre-paid subscriber mix.
+
+        #### 7. Key Takeaway
+        The heatmap offers a vivid matrix overview of the Indian telecom consolidation, illustrating how Jio and Airtel established an effective private duopoly over 73% of India's mobile users.
         """)
 
 def render_explanation_q3_1():

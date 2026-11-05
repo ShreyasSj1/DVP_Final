@@ -26,8 +26,10 @@ from components.charts import (
     create_q1_revenue_trend,
     create_q1_grouped_bar,
     create_q1_composition_stacked,
+    create_q1_revenue_heatmap,
     create_q2_subscribers_trend,
     create_q2_market_share_stacked,
+    create_q2_market_share_heatmap,
     create_q3_revenue_vs_stores_dual,
     create_q3_customers_vs_area_dual
 )
@@ -111,6 +113,10 @@ def run_checks():
     assert f3 is not None, "create_q1_composition_stacked returned None"
     print(" -> Q1.3 100% Stacked Area Chart: Valid Plotly Figure")
 
+    f1_heat = create_q1_revenue_heatmap(df_ril_long, segments, years)
+    assert f1_heat is not None, "create_q1_revenue_heatmap returned None"
+    print(" -> Q1.4 Segment Revenue Intensity Heatmap: Valid Plotly Figure")
+
     f4 = create_q2_subscribers_trend(df_tel_long, operators, years)
     assert f4 is not None, "create_q2_subscribers_trend returned None"
     print(" -> Q2.1 Telecom Subscribers Multi-Line Chart: Valid Plotly Figure")
@@ -118,6 +124,10 @@ def run_checks():
     f5 = create_q2_market_share_stacked(df_tel_long, operators, years)
     assert f5 is not None, "create_q2_market_share_stacked returned None"
     print(" -> Q2.2 Operator Market Share 100% Area Chart: Valid Plotly Figure")
+
+    f2_heat = create_q2_market_share_heatmap(df_tel_long, operators, years)
+    assert f2_heat is not None, "create_q2_market_share_heatmap returned None"
+    print(" -> Q2.3 Operator Market Share Concentration Heatmap: Valid Plotly Figure")
 
     f6 = create_q3_revenue_vs_stores_dual(df_ret_wide, years)
     assert f6 is not None, "create_q3_revenue_vs_stores_dual returned None"
@@ -138,15 +148,17 @@ def run_checks():
         "render_explanation_q1_1",
         "render_explanation_q1_2",
         "render_explanation_q1_3",
+        "render_explanation_q1_4",
         "render_explanation_q2_1",
         "render_explanation_q2_2",
+        "render_explanation_q2_3",
         "render_explanation_q3_1",
         "render_explanation_q3_2"
     ]
     for fn in exp_funcs:
         assert hasattr(explanations, fn), f"Missing explanation function {fn}"
         print(f" -> Found {fn}")
-    print(" -> All 7 Detailed Explanation renderers verified.")
+    print(" -> All 9 Detailed Explanation renderers verified.")
 
     # 5. Timeline Slider Range Resolution & Edge Cases Check
     print("\n[CHECK 5] Verifying Timeline Slider range resolution and edge cases...")
